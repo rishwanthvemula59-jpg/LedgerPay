@@ -4,21 +4,28 @@ on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
 
 jobs:
-  verify:
+  typecheck-lint-test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
-      - run: npm install
-      - run: npm run build:packages
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
+
+  risk-engine-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
-      - run: pip install -r apps/risk-engine/requirements.txt && pytest apps/risk-engine/tests
+          python-version: '3.11'
+      - run: pip install -r apps/risk-engine/requirements.txt pytest
+      - run: PYTHONPATH=apps/risk-engine pytest apps/risk-engine/tests

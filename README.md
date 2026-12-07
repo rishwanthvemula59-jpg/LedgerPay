@@ -17,6 +17,22 @@ LedgerPay is structured as a TypeScript + Python monorepo:
 - `packages/` — `shared-types`, `validation`, `event-contracts`, `sdk`, `ui`
 - `database/` — PostgreSQL schema migrations, PL/pgSQL double-entry ledger & balance reconstruction procedures, deterministic synthetic seed dataset
 
+```mermaid
+flowchart LR
+  User["Browser / Client"] --> Dashboard["apps/dashboard (React + Vite)"]
+  Dashboard -->|"/api/v1/*"| API["apps/api (Express + TS)"]
+  API -->|"ACID + PL/pgSQL"| DB[("PostgreSQL 16")]
+  API -->|"Score Transaction"| Risk["apps/risk-engine (FastAPI ML)"]
+  DB -->|"Outbox Events"| Worker["apps/worker (Outbox Dispatcher)"]
+  Worker -->|"HMAC-SHA256"| Webhooks["Merchant Webhooks"]
+```
+
+### Key Engineering Highlights
+- **Idempotency & Concurrency:** `Idempotency-Key` replay & `409` conflict detection; `SELECT ... FOR UPDATE` wallet locking.
+- **Double-Entry Ledger:** Balanced journal entries enforced at the database layer with full balance reconstruction.
+- **Transactional Outbox:** Crash-safe event dispatch (`FOR UPDATE SKIP LOCKED`) with consumer deduplication.
+- **Security:** Argon2id password hashing, JWT rotation, strict multi-tenant RBAC, and SSRF-protected HMAC webhooks.
+
 ---
 
 ## Quick Start (Zero-Dependency Local Sandbox Mode)

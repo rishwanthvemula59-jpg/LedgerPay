@@ -1,0 +1,7 @@
+FROM node:22-alpine
+WORKDIR /app
+COPY package.json tsconfig.base.json ./
+COPY packages/event-contracts ./packages/event-contracts
+COPY apps/worker ./apps/worker
+RUN npm install --workspace=@ledgerpay/event-contracts --workspace=@ledgerpay/worker && npm --workspace=@ledgerpay/event-contracts run build && npm --workspace=@ledgerpay/worker run build
+CMD ["node", "apps/worker/dist/index.js"]

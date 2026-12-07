@@ -1,0 +1,45 @@
+{
+  "name": "ledgerpay-monorepo",
+  "private": true,
+  "version": "1.0.0",
+  "description": "LedgerPay — Enterprise Financial Infrastructure Platform (Sandbox Implementation)",
+  "workspaces": [
+    "apps/dashboard",
+    "apps/api",
+    "apps/worker",
+    "packages/shared-types",
+    "packages/validation",
+    "packages/event-contracts",
+    "packages/sdk",
+    "packages/ui"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@ledgerpay/api run dev",
+    "dev:worker": "npm --workspace=@ledgerpay/worker run dev",
+    "dev:dashboard": "npm --workspace=@ledgerpay/dashboard run dev",
+    "build": "npm run build:packages && npm --workspace=@ledgerpay/api run build && npm --workspace=@ledgerpay/worker run build && npm --workspace=@ledgerpay/dashboard run build",
+    "build:packages": "npm --workspace=@ledgerpay/shared-types run build && npm --workspace=@ledgerpay/validation run build && npm --workspace=@ledgerpay/event-contracts run build && npm --workspace=@ledgerpay/sdk run build && npm --workspace=@ledgerpay/ui run build",
+    "typecheck": "npm --workspace=@ledgerpay/shared-types run typecheck && npm --workspace=@ledgerpay/validation run typecheck && npm --workspace=@ledgerpay/event-contracts run typecheck && npm --workspace=@ledgerpay/sdk run typecheck && npm --workspace=@ledgerpay/ui run typecheck && npm --workspace=@ledgerpay/api run typecheck && npm --workspace=@ledgerpay/worker run typecheck && npm --workspace=@ledgerpay/dashboard run typecheck",
+    "lint": "eslint apps packages --ext .ts,.tsx --max-warnings=0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "db:migrate": "npm --workspace=@ledgerpay/api run db:migrate",
+    "db:seed": "npm --workspace=@ledgerpay/api run db:seed"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.50.1",
+    "@types/node": "^22.13.0",
+    "@typescript-eslint/eslint-plugin": "^8.24.0",
+    "@typescript-eslint/parser": "^8.24.0",
+    "eslint": "^8.57.1",
+    "eslint-plugin-react-hooks": "^5.1.0",
+    "supertest": "^7.0.0",
+    "@types/supertest": "^6.0.2",
+    "tsx": "^4.19.3",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

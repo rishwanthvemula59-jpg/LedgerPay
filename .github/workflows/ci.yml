@@ -1,0 +1,24 @@
+name: LedgerPay CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install
+      - run: npm run build:packages
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r apps/risk-engine/requirements.txt && pytest apps/risk-engine/tests

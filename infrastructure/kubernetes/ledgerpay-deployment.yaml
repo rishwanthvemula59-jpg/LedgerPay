@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ledgerpay-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: ledgerpay-api
+  template:
+    metadata:
+      labels:
+        app: ledgerpay-api
+    spec:
+      containers:
+        - name: api
+          image: ledgerpay/api:latest
+          ports:
+            - containerPort: 4000
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 4000
+            initialDelaySeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 4000
+            initialDelaySeconds: 15
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ledgerpay-api
+spec:
+  selector:
+    app: ledgerpay-api
+  ports:
+    - port: 80
+      targetPort: 4000

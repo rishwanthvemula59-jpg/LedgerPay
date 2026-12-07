@@ -1,0 +1,15 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+.ledgerpay-pgdata/
+*.log
+.DS_Store
+coverage/
+playwright-report/
+test-results/
+apps/risk-engine/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/

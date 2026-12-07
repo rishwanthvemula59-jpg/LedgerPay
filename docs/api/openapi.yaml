@@ -1,0 +1,56 @@
+openapi: 3.0.3
+info:
+  title: LedgerPay Financial Infrastructure API (Sandbox)
+  version: 1.0.0
+  description: API-first payments, double-entry ledger, reconciliation, and risk intelligence platform.
+servers:
+  - url: http://localhost:4000/api/v1
+paths:
+  /payments:
+    get:
+      summary: List payments with server-side filtering and pagination
+      responses:
+        "200":
+          description: Paginated payment list
+    post:
+      summary: Create and execute an idempotent payment
+      parameters:
+        - in: header
+          name: Idempotency-Key
+          schema:
+            type: string
+      responses:
+        "201":
+          description: Payment created
+        "409":
+          description: Idempotency conflict
+  /payments/{id}/capture:
+    post:
+      summary: Capture an authorized payment
+      responses:
+        "200":
+          description: Payment captured
+  /refunds:
+    post:
+      summary: Issue partial or full refund within captured ceiling
+      responses:
+        "201":
+          description: Refund created
+  /wallets/transfer:
+    post:
+      summary: Atomic internal wallet transfer with ordered row locking
+      responses:
+        "201":
+          description: Transfer posted
+  /ledger/transactions:
+    post:
+      summary: Post balanced double-entry adjustment transaction
+      responses:
+        "201":
+          description: Ledger transaction posted
+  /reconciliation/ingest:
+    post:
+      summary: Ingest PSP settlement CSV and execute matching engine
+      responses:
+        "201":
+          description: Reconciliation run finished

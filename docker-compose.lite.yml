@@ -1,0 +1,40 @@
+# Lightweight local development compose for memory-constrained machines
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ledgerpay
+      POSTGRES_PASSWORD: ledgerpay_local_dev
+      POSTGRES_DB: ledgerpay
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata_lite:/var/lib/postgresql/data
+    deploy:
+      resources:
+        limits:
+          memory: 256M
+
+  api:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.api
+    environment:
+      DATABASE_URL: postgres://ledgerpay:ledgerpay_local_dev@postgres:5432/ledgerpay
+      USE_PGLITE: "false"
+    ports:
+      - "4000:4000"
+    depends_on:
+      - postgres
+
+  dashboard:
+    build:
+      context: .
+      dockerfile: infrastructure/docker/Dockerfile.dashboard
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+
+volumes:
+  pgdata_lite:

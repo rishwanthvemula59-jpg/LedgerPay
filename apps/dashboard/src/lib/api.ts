@@ -132,7 +132,19 @@ export async function apiRequest<T>(
   }
 
   const text = await res.text();
-  const parsed = text ? (JSON.parse(text) as Record<string, unknown>) : {};
+  let parsed: Record<string, unknown> = {};
+  if (text) {
+    try {
+      parsed = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      throw new ApiRequestError(
+        res.status,
+        'Backend API is unavailable on this deployment.',
+        'api_unavailable',
+        'api_error'
+      );
+    }
+  }
 
   if (!res.ok) {
     const errObj = (parsed.error as Record<string, string> | undefined) ?? {};
